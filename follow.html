@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Follow Text</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>#t{width:min(440px,100%);font:16px var(--body);color:var(--fg);background:var(--deep);border:1px solid var(--line);border-radius:99px;padding:12px 18px}</style></head>
+<body data-fx="follow">
+<header class="cap"><h1>Follow text</h1><p>Move your pointer. Type below to change the words.</p></header>
+<main class="stage"><canvas id="c"></canvas></main><div class="tools"><input id="t" aria-label="Text that follows you" maxlength="60" value="follow me wherever you go ✦ "></div>
+<script src="common.js"></script>
+<script>
+
+const c=document.getElementById('c'),g=c.getContext('2d'),t=document.getElementById('t');let W,H,D;fit(c,(w,h,d)=>{W=w;H=h;D=d});
+let x=W/2,y=H/2,idle=-1e4,pts=[],right=true;const set=e=>{if(e.target===t)return;x=e.clientX;y=e.clientY;idle=performance.now()};addEventListener('pointermove',set);addEventListener('pointerdown',set);
+(function f(ms=0){if(ms-idle>2500){x=W/2+Math.cos(ms/900)*W*.33;y=H/2+Math.sin(ms/560)*H*.2}
+const s=Array.from(t.value||' '),size=Math.max(20,Math.min(34,W/26));g.setTransform(D,0,0,D,0,0);g.fillStyle='rgba(29,18,51,.7)';g.fillRect(0,0,W,H);
+while(pts.length<s.length){const l=pts[pts.length-1]||{x,y};pts.push({x:l.x-1,y:l.y})}pts.length=s.length;g.font=`800 ${size}px "Bricolage Grotesque",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+let px=x,py=y;pts.forEach((p,i)=>{const gap=i?g.measureText(s[right?s.length-i:i-1]).width/2+g.measureText(s[right?s.length-1-i:i]).width/2+2:26;
+p.x+=(px-p.x)*.14;p.y+=(py-p.y)*.14+Math.sin(ms/220-i*.45)*.5;let dx=px-p.x,dy=py-p.y,d=Math.hypot(dx,dy)||1;if(d>gap){p.x=px-dx/d*gap;p.y=py-dy/d*gap}px=p.x;py=p.y});
+/* reading order: first letter trails on the left when moving right */
+const n=s.length,tail=pts[n-1];if(x-tail.x>40)right=true;else if(tail.x-x>40)right=false;for(let i=n-1;i>=0;i--){const p=pts[i],q=i?pts[i-1]:{x,y};const a=right?Math.atan2(q.y-p.y,q.x-p.x):Math.atan2(p.y-q.y,p.x-q.x);const ch=s[right?n-1-i:i];g.save();g.translate(p.x,p.y);g.rotate(a);g.fillStyle=`hsl(${35+i*5} 95% 72%)`;g.fillText(ch,0,0);g.restore()}
+g.fillStyle='#fff';g.beginPath();g.arc(x,y,6,0,7);g.fill();requestAnimationFrame(f)})();
+</script></body></html>
