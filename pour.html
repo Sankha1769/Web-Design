@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pour Scroll</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>.track{height:450vh}
+output{position:fixed;z-index:6;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent)}</style></head>
+<body data-fx="pour">
+<header class="cap"><h1>Pour scroll</h1><p><span id="step">Scroll down to pour a glass of chai.</span></p></header>
+<main class="stage"><canvas id="c"></canvas></main><output id="o">0% full</output>
+<div class="track"></div>
+<script src="common.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+
+gsap.registerPlugin(ScrollTrigger);const c=document.getElementById('c'),g=c.getContext('2d'),o=document.getElementById('o'),step=document.getElementById('step'),S={p:0};let W,H,D;
+fit(c,(w,h,d)=>{W=w;H=h;D=d});gsap.to(S,{p:1,ease:'none',scrollTrigger:{trigger:'.track',start:'top top',end:'bottom bottom',scrub:.6}});
+(function f(ms=0){const t=ms/1000,p=S.p;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+const gw=Math.min(W*.46,240),gh=Math.min(H*.42,360),gx=W/2,bot=H-120,top=bot-gh,half=y=>gw/2*(.72+.28*(bot-y)/gh);
+const glass=()=>{g.beginPath();g.moveTo(gx-half(top),top);g.lineTo(gx-half(bot),bot-14);g.quadraticCurveTo(gx,bot+10,gx+half(bot),bot-14);g.lineTo(gx+half(top),top)};
+const level=bot-p*gh*.9,pouring=p>.005&&p<.985,tilt=Math.min(1,p*14)*Math.min(1,(1-p)*14);
+const kx=gx+gw*.42,ky=Math.max(150,top-90);g.save();g.translate(kx,ky);g.rotate(-.75*tilt);g.fillStyle='#c98a4b';g.beginPath();g.ellipse(22,0,52,42,0,0,7);g.fill();g.strokeStyle='#c98a4b';g.lineWidth=11;g.beginPath();g.arc(64,-8,30,-1.6,1.6);g.stroke();g.beginPath();g.moveTo(-18,6);g.lineTo(-62,-24);g.stroke();g.fillStyle='#8f5a2c';g.fillRect(2,-52,40,12);g.restore();
+const a=-.75*tilt,sx=kx+(-62*Math.cos(a)+24*Math.sin(a)),sy=ky+(-62*Math.sin(a)-24*Math.cos(a));
+if(pouring){g.strokeStyle='#c77b3f';g.lineCap='round';for(let k=0;k<2;k++){g.lineWidth=k?3:11*tilt;g.strokeStyle=k?'#efc092':'#c77b3f';g.beginPath();g.moveTo(sx,sy);for(let i=1;i<=30;i++){const u=i/30,x=sx+(gx-sx)*(1-(1-u)*(1-u))+Math.sin(u*18-t*16)*2*u,y=sy+(level-sy)*u*u;g.lineTo(x,y)}g.stroke()}}
+if(p>.005){g.save();glass();g.closePath();g.clip();const amp=pouring?5:1.5,wave=(x,k)=>level+Math.sin(x*.045+t*5+k)*amp+Math.sin(x*.11-t*7)*amp*.4;
+const gr=g.createLinearGradient(0,level,0,bot);gr.addColorStop(0,'#d99558');gr.addColorStop(1,'#7a3f1d');g.fillStyle=gr;g.beginPath();g.moveTo(gx-gw,bot+20);for(let x=-gw;x<=gw;x+=4)g.lineTo(gx+x,wave(x,0));g.lineTo(gx+gw,bot+20);g.fill();
+g.strokeStyle='#f6dcba';g.lineWidth=9;g.beginPath();for(let x=-gw;x<=gw;x+=4)g.lineTo(gx+x,wave(x,0)+3);g.stroke();
+g.fillStyle='rgba(255,235,205,.55)';for(let i=0;i<26&&pouring;i++){const u=(t*(.5+i%5*.13)+i*.137)%1;g.beginPath();g.arc(gx+Math.sin(i*7.3)*gw*.3*(.3+u),level+55*(1-u),1+i%3,0,7);g.fill()}g.restore()}
+g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.7)';glass();g.stroke();g.lineWidth=8;g.strokeStyle='rgba(255,255,255,.15)';g.beginPath();g.moveTo(gx-half(top)+18,top+20);g.lineTo(gx-half(bot)+16,bot-30);g.stroke();
+if(p>.6){g.strokeStyle=`rgba(255,255,255,${(p-.6)*.6})`;g.lineWidth=5;for(let i=-1;i<2;i++){g.beginPath();for(let k=0;k<30;k++)g.lineTo(gx+i*34+Math.sin(k*.25-t*2+i)*k*.5,level-14-k*3.5);g.stroke()}}
+o.textContent=Math.round(p*100)+'% full';const msg=p<.01?'Scroll down to pour a glass of chai.':p<.25?'Boil water with crushed ginger.':p<.5?'Add tea leaves and let them darken.':p<.75?'Pour in milk and bring it up twice.':p<.99?'Strain into the glass.':'Full. Drink it hot.';if(step.textContent!==msg)step.textContent=msg;requestAnimationFrame(f)})();
+</script></body></html>
