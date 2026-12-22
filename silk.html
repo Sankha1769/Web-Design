@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Silk Page</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style></style></head>
+<body data-fx="silk">
+<header class="cap"><h1>Silk page</h1><p>Move your pointer to send a breeze through the fabric.</p></header>
+<main class="stage"><canvas id="c"></canvas></main><div class="tools" id="sw"><button class="btn" data-c="#b0245f">Rani pink</button><button class="btn" data-c="#1f5fbf">Peacock blue</button><button class="btn" data-c="#c8891b">Marigold</button></div>
+<script src="common.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+
+const c=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:c,antialias:true}),S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,50);cam.position.z=5;
+const u={t:{value:0},m:{value:new THREE.Vector2()},wind:{value:0},col:{value:new THREE.Color('#b0245f')}};
+const mat=new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,extensions:{derivatives:true},
+vertexShader:`uniform float t,wind;uniform vec2 m;varying vec3 p;varying vec2 v;void main(){v=uv;vec3 q=position;float d=distance(q.xy,m);
+q.z+=sin(q.x*1.7+t*1.3+q.y*.8)*.28+sin(q.y*3.1-t*.9+q.x*1.4)*.14+sin((q.x+q.y)*5.+t*1.7)*.035;
+q.z+=wind*sin(d*7.-t*8.)*exp(-d*1.3)*.5;vec4 w=modelViewMatrix*vec4(q,1.);p=w.xyz;gl_Position=projectionMatrix*w;}`,
+fragmentShader:`uniform vec3 col;varying vec3 p;varying vec2 v;void main(){vec3 n=normalize(cross(dFdx(p),dFdy(p)));vec3 V=normalize(-p),L=normalize(vec3(.5,.7,.8));if(dot(n,V)<0.)n=-n;
+float dif=max(dot(n,L),0.),sp=pow(max(dot(n,normalize(L+V)),0.),28.),rim=pow(1.-max(dot(n,V),0.),3.);
+float edge=step(.04,v.y)*step(v.y,.96);vec3 base=mix(vec3(.95,.72,.25)*(.8+.2*sin(v.x*260.)),col,edge);
+gl_FragColor=vec4(base*(.22+.9*dif)+sp*vec3(1.,.85,.75)*.8+rim*col*.7,1.);}`});
+S.add(new THREE.Mesh(new THREE.PlaneGeometry(11,7,220,150),mat));
+fit(c,(w,h,d)=>{R.setPixelRatio(d);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});
+let px=0,py=0,gust=.15;addEventListener('pointermove',e=>{const h=2*Math.tan(Math.PI/8)*5,x=(e.clientX/innerWidth-.5)*h*cam.aspect,y=(.5-e.clientY/innerHeight)*h;gust=Math.min(1,gust+Math.hypot(x-px,y-py)*.35);px=x;py=y});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>u.col.value.set(b.dataset.c));
+R.setAnimationLoop(ms=>{u.t.value=ms/1000;u.m.value.lerp(new THREE.Vector2(px,py),.12);gust*=.975;u.wind.value=gust;R.render(S,cam)});
+</script></body></html>
